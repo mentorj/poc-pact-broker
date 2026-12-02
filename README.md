@@ -112,8 +112,8 @@ select * from pact_publications;
 ```
 
 Ceci affichera la liste des tables:
-![liste des tables PACT](pics/display-tables-pg)
+![liste des tables PACT](./pics/display-tables-pg.png)
 
 Et le contenu de la table contrat:
-![les contrats sauvegardes](pics/select-pg)
+![les contrats sauvegardes](./pics/select-pg.png)
 
