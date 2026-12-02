@@ -30,12 +30,59 @@ Pour utiliser cette maquette il vous faut:
 - Maven 3.9+,
 - Docker et son plugin compose
 
+
+##  Les contrats dans cette maquette
+
+Cette maquette propose 3 contrats entre le client (ici en mode **CLI**) et le fournisseur (SpringBoot 3):
+1. findAll
+2. findById avec un id existant (1)
+3. findById avec un id inconnu
+
+Ainsi le contrat pour un id existant s'exprime dans le test cote client par:
+```java
+ // ---------- Interaction 1 : produit existant ----------
+    @Pact(consumer = "product-cli")
+    RequestResponsePact productExists(PactDslWithProvider builder) {
+        return builder
+                .given("product 1 exists")
+                .uponReceiving("a request for product 1")
+                    .path("/products/1")
+                    .method("GET")
+                .willRespondWith()
+                    .status(200)
+                    .matchHeader("Content-Type", JSON_CT_REGEX, "application/json")
+                    .body(new PactDslJsonBody()
+                            .integerType("id", 1L)
+                            .stringType("name", "Laptop")
+                            .decimalType("price", 999.99))
+                .toPact();
+    }
+
+    @Test
+    @PactTestFor(pactMethod = "productExists")
+    void shouldGetExistingProduct(MockServer mockServer) throws Exception {
+        Optional<Product> product = new ProductClient(mockServer.getUrl()).findById(1);
+
+        assertTrue(product.isPresent());
+        assertEquals(1L, product.get().id());
+        assertEquals("Laptop", product.get().name());
+    }
+```
+
+1 annotation @Pact décrit le contrat comment l'appeler (GET avec id value a 1).
+L'annotation @PactTest et @Test(de Junit5) réalise les 3 assertions:
+- le produit existe (isPresent())
+- son ID vaut 1 (en long)
+- le nom du produit est *laptop*
+
+
+Les 2 autres  contrats fonctionnent de la même façon.
 ## Utiliser la maquette
 Pour cela il faudra respecter le séquencement suivant:
-1. Demarrer le broker PACT et sa base de donnees Postgres, stockant les contrats actifs
-2. Lancer les tests PACT cote client engeandrant la creation de plusieurs contrats (3 dans la demo) en  base,
-3. Verifier le contrat cote fournisseur de service
-4. Etape optionnelle, s'assurer que le deploiement est sur (fournisseur et consommateur sont en phase).
+1. Démarrer le broker PACT et sa base de données Postgres, stockant les contrats actifs
+2. Lancer les tests PACT cote client engendrant la création de plusieurs contrats (3 dans la démo) en  base,
+3. Vérifier le contrat cote fournisseur de service
+4. Étape optionnelle, s'assurer que le déploiement est sur (fournisseur et consommateur sont en phase).
 
 ```bash
 # 1. Démarrer le broker  →  http://localhost:9292
@@ -95,11 +142,11 @@ En CI, utiliser le SHA du commit comme version, et passer à `can-i-deploy --to-
 `record-deployment` pour modéliser les environnements.
 
 ## Tout comprendre de la maquette
-Ne pas hesiter a aller fouiner a l'interieur des conteneurs tournant dans le *docker compose*.
+Ne pas hésiter a aller fouiner a l’intérieur des conteneurs tournant dans le *docker compose*.
 Ainsi pour regarder ce que le **Pact Broker** stocke en base il faudra:
-1. entrer dans le conteneur postgres
+1. entrer dans le conteneur Postgres
 2. se connecter sur la base avec *psql*
-3. afficher les tables disponibles dans le schema via \dt
+3. afficher les tables disponibles dans le schéma via \dt
 4. faire un select
 
 
