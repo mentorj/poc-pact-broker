@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pact
+      POSTGRES_PASSWORD: pact
+      POSTGRES_DB: pact
+    volumes:
+      - pact-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pact -d pact"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pact-broker:
+    image: pactfoundation/pact-broker:latest
+    ports:
+      - "9292:9292"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PACT_BROKER_PORT: "9292"
+      PACT_BROKER_DATABASE_URL: "postgres://pact:pact@postgres/pact"
+      PACT_BROKER_LOG_LEVEL: INFO
+      PACT_BROKER_BASE_URL: "http://localhost:9292"
+
+  # CLI Pact (can-i-deploy, etc.) : docker compose --profile tools run --rm pact-cli ...
+  pact-cli:
+    image: pactfoundation/pact-cli:latest
+    profiles: ["tools"]
+    environment:
+      PACT_BROKER_BASE_URL: "http://pact-broker:9292"
+    depends_on:
+      - pact-broker
+
+volumes:
+  pact-db:
