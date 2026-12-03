@@ -99,6 +99,14 @@ docker compose --profile tools run --rm pact-cli \
   broker can-i-deploy --pacticipant product-cli --version 1.0.0
 ```
 
+
+### Utiliser la console PACT broker
+Le conteneur pact broker expose Postgres et une console Web pour le  broker PACT.
+Nous pouvons nous connecter sur ce port (9292 sur cette maquette) pour observer les contrats stockes et leur version.
+C'est ce que montre l'image suivante:
+
+![Console Web Pact Broker](./pics/pact-ui-main.png)
+
 ### Utiliser le CLI avec le vrai service
 
 ```bash
