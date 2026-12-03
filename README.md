@@ -20,7 +20,7 @@ avec des engagements respectifs de part et d'autre.
 
 - **consumer-cli** : CLI Java 17 (`java.net.http`) qui appelle `GET /products` et `GET /products/{id}`.
   Les tests Pact (JUnit 5) génèrent le contrat `product-cli → product-service`.
-- **provider-service** : API REST Spring Boot 3. Le test JUnit 5 récupère les contrats depuis le broker,
+- **provider-service** : API REST Spring Boot 4. Le test JUnit 5 récupère les contrats depuis le broker,
   les rejoue sur le vrai service et publie le résultat de vérification.
 - **docker-compose.yml** : Pact Broker + PostgreSQL (+ conteneur `pact-cli` optionnel pour `can-i-deploy`).
 
@@ -33,7 +33,7 @@ Pour utiliser cette maquette il vous faut:
 
 ##  Les contrats dans cette maquette
 
-Cette maquette propose 3 contrats entre le client (ici en mode **CLI**) et le fournisseur (SpringBoot 3):
+Cette maquette propose 3 contrats entre le client (ici en mode **CLI**) et le fournisseur (SpringBoot 4):
 1. findAll
 2. findById avec un id existant (1)
 3. findById avec un id inconnu
