@@ -1,4 +1,4 @@
-# Maquette Contract Testing — Pact Broker / JUnit 5 / Spring Boot 3
+# Maquette Contract Testing — Pact Broker / JUnit 5 / Spring Boot 4
 
 ## Introduction
 
